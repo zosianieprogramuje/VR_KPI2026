@@ -145,6 +145,8 @@ SHELF_XS = [1.15, 1.35, 1.55, 1.75]
 SHELF_Y = 0.95
 SHELF_Z = FRAME_Z - 0.17
 MAX_COPIES = 3
+MAX_ITEMS = 18           # crowd limit with copies / limit tloku razem z kopiami
+SHELF_SCALE = 0.6        # objects shrink on the shelf / na polce przedmioty sie zmniejszaja
 AXIS_SECONDS = 3.0
 
 # Drying paint: (start second, marker code, marker name, label, gloss, move time)
@@ -484,28 +486,94 @@ def build_cup(color):
     return [(saucer, color), (cup, color)]
 
 
-# kind, builder, base colour, round? (round objects will roll in Zad 2)
-# rodzaj, funkcja, kolor, okragly? (okragle beda sie turlac w Zad 2)
+def build_pear(color):
+    body = lathe([(0, 0), (0.03, 0.004), (0.045, 0.03), (0.043, 0.06), (0.028, 0.095),
+                  (0.022, 0.12), (0.012, 0.14), (0, 0.145)], segments=20)
+    body.color(color)
+    stem = vizshape.addCylinder(height=0.025, radius=0.0035)
+    stem.setPosition([0.003, 0.155, 0])
+    stem.setEuler([0, 0, -15])
+    stem.color([0.30, 0.20, 0.10])
+    return [(body, color), (stem, [0.30, 0.20, 0.10])]
+
+
+def build_bottle(color):
+    body = lathe([(0, 0), (0.045, 0), (0.047, 0.17), (0.03, 0.21), (0.014, 0.24),
+                  (0.014, 0.30), (0.017, 0.31), (0, 0.31)], segments=24)
+    body.color(color)
+    label = lathe([(0.0475, 0.07), (0.0478, 0.12)], segments=24)
+    label.color([0.88, 0.82, 0.66])
+    return [(body, color), (label, [0.88, 0.82, 0.66])]
+
+
+def build_compotier(color):
+    """Fruit bowl on a foot with three fruits (they stay in it).
+    Kompotiera na nozce z trzema owocami (owoce zostaja w niej)."""
+    dish = lathe([(0, 0), (0.05, 0), (0.05, 0.01), (0.016, 0.02), (0.014, 0.07),
+                  (0.03, 0.08), (0.11, 0.095), (0.12, 0.11)])
+    dish.color(color)
+    parts = [(dish, color)]
+    for x, y, z, c in [(-0.045, 0.125, 0.01, [0.74, 0.18, 0.10]),
+                       (0.045, 0.125, -0.01, [0.86, 0.46, 0.15]),
+                       (0.0, 0.165, 0.03, [0.70, 0.70, 0.26])]:
+        fruit = vizshape.addSphere(radius=0.042, slices=18, stacks=12)
+        fruit.setScale([1.0, 0.88, 1.0])
+        fruit.setPosition([x, y, z])
+        fruit.color(c)
+        parts.append((fruit, c))
+    return parts
+
+
+# kind, builder, base colour, round?, scale, base radius (m, before scale), size jitter
+# rodzaj, funkcja, kolor, okragly?, skala, promien podstawy (m, przed skala), rozrzut wielkosci
+# Objects are 2-2.6x larger than life, so the painting feels crowded and lavish
+# (like Cezanne's still lifes). Przedmioty sa 2-2,6x wieksze niz w rzeczywistosci,
+# zeby obraz byl ciasny i pelny przepychu (jak martwe natury Cezanne'a).
 ITEM_TYPES = [
-    ('apple_red',    build_apple, [0.74, 0.18, 0.10], True),
-    ('apple_green',  build_apple, [0.70, 0.70, 0.26], True),
-    ('apple_orange', build_apple, [0.86, 0.46, 0.15], True),
-    ('peach',        build_peach, [0.93, 0.60, 0.42], True),
-    ('lemon',        build_lemon, [0.95, 0.82, 0.25], True),
-    ('jug',          build_jug,   [0.86, 0.84, 0.76], False),
-    ('jar',          build_jar,   [0.45, 0.31, 0.18], False),
-    ('cup',          build_cup,   [0.90, 0.90, 0.86], False),
+    ('jug',          build_jug,       [0.86, 0.84, 0.76], False, 2.6, 0.090, 0.0),
+    ('jar',          build_jar,       [0.45, 0.31, 0.18], False, 2.1, 0.066, 0.0),
+    ('bottle',       build_bottle,    [0.22, 0.30, 0.20], False, 2.0, 0.047, 0.0),
+    ('compotier',    build_compotier, [0.90, 0.88, 0.80], False, 2.4, 0.120, 0.0),
+    ('apple_green',  build_apple,     [0.70, 0.70, 0.26], True,  2.2, 0.045, 0.1),
+    ('apple_red',    build_apple,     [0.74, 0.18, 0.10], True,  2.2, 0.045, 0.1),
+    ('apple_red',    build_apple,     [0.66, 0.14, 0.09], True,  2.2, 0.045, 0.1),
+    ('apple_yellow', build_apple,     [0.88, 0.72, 0.28], True,  2.2, 0.045, 0.1),
+    ('apple_orange', build_apple,     [0.86, 0.46, 0.15], True,  2.2, 0.045, 0.1),
+    ('peach',        build_peach,     [0.93, 0.60, 0.42], True,  2.2, 0.046, 0.1),
+    ('lemon',        build_lemon,     [0.95, 0.82, 0.25], True,  2.2, 0.048, 0.1),
+    ('pear',         build_pear,      [0.78, 0.70, 0.30], False, 2.1, 0.045, 0.1),
+    ('cup',          build_cup,       [0.90, 0.90, 0.86], False, 2.0, 0.065, 0.0),
 ]
-# Deliberately uneven start / Celowo nierowny uklad poczatkowy
-START_SLOTS = [1, 9, 4, 14, 16, 12, 7, 3]
+# Start composition (x, z, yaw), one per ITEM_TYPES row: tall vessels at the back,
+# the fruit bowl in the middle as the highest point, fruit crowded at the front.
+# Kompozycja startowa (x, z, obrot): wysokie naczynia z tylu, kompotiera w srodku
+# jako najwyzszy punkt, owoce ciasno z przodu, nachodza na siebie.
+START_LAYOUT = [
+    (-0.55, TABLE_Z + 0.27, 15),    # jug / dzban
+    (0.32,  TABLE_Z + 0.28, 0),     # jar / sloj
+    (0.56,  TABLE_Z + 0.21, 0),     # bottle / butelka
+    (0.00,  TABLE_Z - 0.02, 20),    # compotier / kompotiera
+    (-0.74, TABLE_Z - 0.26, 30),    # apples / jablka
+    (-0.51, TABLE_Z - 0.26, 0),
+    (-0.40, TABLE_Z + 0.02, 75),
+    (-0.66, TABLE_Z - 0.03, 140),
+    (-0.28, TABLE_Z - 0.26, 200),
+    (0.00,  TABLE_Z - 0.27, 0),     # peach / brzoskwinia
+    (0.24,  TABLE_Z - 0.24, 70),    # lemon / cytryna
+    (0.48,  TABLE_Z - 0.24, 0),     # pear / gruszka
+    (0.71,  TABLE_Z - 0.06, 0),     # cup / filizanka
+]
 
 
 class Item(object):
-    def __init__(self, kind, builder, color, is_round, origin=None):
+    def __init__(self, kind, builder, color, is_round, scale=1.0, base_r=0.05,
+                 origin=None):
         self.kind = kind
         self.builder = builder
         self.color = color
         self.is_round = is_round
+        self.scale = scale
+        self.base_r = base_r
         self.origin = origin            # original item for copies / oryginal kopii
         self.copies = 0
         self.group = viz.addGroup()
@@ -514,8 +582,25 @@ class Item(object):
             node.setParent(self.group)
             register(node, self)
         register(self.group, self)
+        self.group.setScale([scale] * 3)
         self.slot = None
         self.in_frame = True
+
+    @property
+    def footprint(self):
+        """Base radius in metres as seen now (for collisions, ring, rolling).
+        Promien podstawy w metrach w tej chwili (kolizje, pierscien, toczenie)."""
+        return self.base_r * self.group.getScale()[0]
+
+    def place_at(self, pos, yaw=0):
+        """Put the item at a free position on the table (start layout).
+        Postaw przedmiot w dowolnym miejscu stolu (uklad startowy)."""
+        if self.slot is not None:
+            self.slot.occupant = None
+        self.slot = None
+        self.group.setPosition(pos)
+        self.group.setEuler([yaw, 0, 0])
+        self.set_in_frame(True)
 
     def place(self, slot):
         if self.slot is not None:
@@ -527,6 +612,8 @@ class Item(object):
 
     def set_in_frame(self, in_frame):
         self.in_frame = in_frame
+        k = 1.0 if in_frame else SHELF_SCALE
+        self.group.setScale([self.scale * k] * 3)
         for node, color in self.parts:
             if in_frame:
                 node.color(color)
@@ -582,9 +669,12 @@ def apply_paint_stage():
 
 
 def build_items():
-    for (kind, builder, color, is_round), slot_index in zip(ITEM_TYPES, START_SLOTS):
-        item = Item(kind, builder, color, is_round)
-        item.place(frame_slots[slot_index])
+    for (kind, builder, color, is_round, scale, base_r, jitter), (x, z, yaw) in zip(
+            ITEM_TYPES, START_LAYOUT):
+        # Every apple is a little different / Kazde jablko jest troche inne
+        size = scale * random.uniform(1.0 - jitter, 1.0 + jitter)
+        item = Item(kind, builder, color, is_round, size, base_r)
+        item.place_at([x, ITEM_Y, z], yaw)
         items.append(item)
 
 
@@ -597,6 +687,9 @@ def select(item):
     global selected
     selected = None if selected is item else item
     select_ring.visible(selected is not None)
+    if selected is not None:
+        r = (selected.footprint + 0.02) / 0.085   # ring fits the object / pierscien wg wielkosci
+        select_ring.setScale([r, 1, r])
     show_free_slots(selected is not None)
 
 
@@ -609,14 +702,16 @@ def move_to(item, slot):
         return
     stage = PAINT_STAGES[paint_index]
     if stage[2] == 'PAINT_SETTING':
-        dx = abs(slot.pos[0] - item.slot.pos[0])
-        dz = abs(slot.pos[2] - item.slot.pos[2])
+        cur = item.group.getPosition()
+        dx = abs(slot.pos[0] - cur[0])
+        dz = abs(slot.pos[2] - cur[2])
         if slot.in_frame != item.in_frame or dx > 0.3 or dz > 0.25:
             info_text.message(u'Farba zastyga: tylko o jedno pole.')
             return
     was_in_frame = item.in_frame
     old_slot = item.slot
-    old_slot.occupant = None
+    if old_slot is not None:
+        old_slot.occupant = None
     item.slot = slot
     slot.occupant = item
     item.group.endAction()
@@ -685,14 +780,18 @@ def duplicate():
     if origin.copies >= MAX_COPIES:
         info_text.message(u'Tego przedmiotu jest ju\u017c wystarczaj\u0105co du\u017co.')
         return
+    if len(items) >= MAX_ITEMS:
+        info_text.message(u'Na stole nie zmie\u015bci si\u0119 ju\u017c nic wi\u0119cej.')
+        return
     free = [s for s in frame_slots if s.occupant is None]
     if not free:
         return
-    sp = selected.slot.pos
+    sp = selected.group.getPosition()
     free.sort(key=lambda s: (s.pos[0] - sp[0]) ** 2 + (s.pos[2] - sp[2]) ** 2)
     # A copy is never identical / Kopia nigdy nie jest identyczna
     tint = [min(1.0, max(0.0, c * random.uniform(0.88, 1.1))) for c in origin.color]
-    copy = Item(origin.kind, origin.builder, tint, origin.is_round, origin)
+    copy = Item(origin.kind, origin.builder, tint, origin.is_round,
+                origin.scale * random.uniform(0.92, 1.08), origin.base_r, origin)
     copy.place(free[0])
     origin.copies += 1
     items.append(copy)
@@ -750,9 +849,9 @@ def scene_reset():
             item.copies = 0
     for slot in all_slots:
         slot.occupant = None
-    for item, slot_index in zip(items, START_SLOTS):
+    for item, (x, z, yaw) in zip(items, START_LAYOUT):
         item.slot = None
-        item.place(frame_slots[slot_index])
+        item.place_at([x, ITEM_Y, z], yaw)
     session_state = 'INTRO'
     paint_index = 0
     axis_until = 0.0

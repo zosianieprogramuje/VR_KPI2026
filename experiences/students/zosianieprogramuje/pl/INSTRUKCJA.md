@@ -14,7 +14,7 @@
 Autorzy zachowują prawa autorskie do własnego wkładu. Zobacz [zasady współpracy i autorstwa](https://github.com/gpVRLABippas/XR-LivingLab-OpenVR/blob/main/pl/ZASADY_WSPOLPRACY.md).
 
 ## Koncepcja
-Uczestnik stoi w szkicowej, czarno-białej sali przed jedynym kolorowym elementem: świeżo namalowaną martwą naturą w złotej ramie. Przedmioty na obrazie (jabłka, brzoskwinia, cytryna, dzbanek, słój, filiżanka) można przekładać, wyjmować poza ramę (stają się wtedy białym szkicem na półce) i duplikować. Najpierw uczestnik układa kompozycję tak, jak lubi, także symetrycznie. Farba jednak schnie: z każdą minutą przedmioty poruszają się wolniej, aż obraz zastyga taki, jaki jest.
+Uczestnik stoi w szkicowej, czarno-białej sali przed jedynym kolorowym elementem: świeżo namalowaną martwą naturą w złotej ramie. Na stole stoi ciasno 13 przedmiotów, około 2–2,6 razy większych niż w rzeczywistości, żeby obraz był pełen tłoku i przepychu jak u Cézanne'a: dzban, słój, butelka, kompotiera z owocami, pięć jabłek, brzoskwinia, cytryna, gruszka i filiżanka. Każde jabłko ma trochę inną wielkość. Przedmioty można przekładać, wyjmować poza ramę (stają się wtedy białym szkicem na półce) i duplikować. Najpierw uczestnik układa kompozycję tak, jak lubi, także symetrycznie. Farba jednak schnie: z każdą minutą przedmioty poruszają się wolniej, aż obraz zastyga taki, jaki jest.
 
 ## Cel i mechanizm psychologiczny
 **Cel:** zwiększenie tolerancji na uczucie, że „coś jest nie tak” (asymetria, niedoskonałość), oraz doświadczenie, że chęć poprawiania słabnie sama, bez wykonywania poprawki.
@@ -58,7 +58,7 @@ Planowane na zajęcia 3 (pełne ćwiczenie): etapy wprowadzenie → porządek �
 |---|---|---|
 | ENTER | A | Start |
 | Lewy przycisk myszy | Prawy spust + spojrzenie (celownik) | Wybór przedmiotu, potem wolnego pola |
-| Q | — (planowane) | Duplikuj wybrany przedmiot (maks. 3 kopie) |
+| Q | — (planowane) | Duplikuj wybrany przedmiot (maks. 3 kopie jednego przedmiotu, najwyżej 18 przedmiotów na stole) |
 | X | — | Wyjmij wybrany przedmiot poza ramę (na półkę) |
 | S | — | Pokaż oś symetrii (3 s) |
 | Strzałki / HOME | Ruch głowy | Rozglądanie / powrót widoku |

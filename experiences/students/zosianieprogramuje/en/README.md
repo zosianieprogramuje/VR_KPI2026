@@ -14,7 +14,7 @@
 Authors retain copyright in their contributions. See the [contribution and authorship rules](https://github.com/gpVRLABippas/XR-LivingLab-OpenVR/blob/main/en/CONTRIBUTING.md).
 
 ## Concept
-The participant stands in a black-and-white sketch of a room in front of its only coloured element: a freshly painted still life in a gold frame. The objects in the painting (apples, a peach, a lemon, a jug, a jar, a cup) can be moved, taken out of the frame (they then become a white sketch on a shelf) and duplicated. First the participant arranges the composition as they like, symmetrically too. But the paint is drying: minute by minute the objects move more slowly, until the painting sets as it is.
+The participant stands in a black-and-white sketch of a room in front of its only coloured element: a freshly painted still life in a gold frame. Thirteen objects crowd the table, about 2–2.6 times larger than life, so the painting feels lavish and crowded as in Cézanne: a jug, a jar, a bottle, a fruit bowl with fruit, five apples, a peach, a lemon, a pear and a cup. Every apple is a slightly different size. The objects can be moved, taken out of the frame (they then become a white sketch on a shelf) and duplicated. First the participant arranges the composition as they like, symmetrically too. But the paint is drying: minute by minute the objects move more slowly, until the painting sets as it is.
 
 ## Psychological aim and mechanism
 **Aim:** increasing tolerance of the feeling that "something is not right" (asymmetry, imperfection) and experiencing that the urge to correct fades on its own, without acting on it.
@@ -41,7 +41,7 @@ Current version (sessions 1–2): a working art environment with interactions an
 |---|---|---|
 | ENTER | A | Start |
 | Left mouse button | Right trigger + gaze (reticle) | Select an object, then a free field |
-| Q | — (planned) | Duplicate the selected object (max. 3 copies) |
+| Q | — (planned) | Duplicate the selected object (max. 3 copies of one object, at most 18 objects on the table) |
 | X | — | Take the selected object out of the frame (to the shelf) |
 | S | — | Show the symmetry axis (3 s) |
 | Arrows / HOME | Head movement | Look around / reset view |
