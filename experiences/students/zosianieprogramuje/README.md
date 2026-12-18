@@ -53,6 +53,20 @@ Current version (sessions 1–2): a working art environment with interactions an
 | R | — | Abort and start again |
 | ESC | — | Abort and exit |
 
+### Quest version (`main_quest.py`)
+A copy of `main.py` that starts straight in VR (Quest via Link or Air Link on a Windows PC) and runs every function from the controllers; the keyboard still works for the operator. The main entry point remains `main.py` (with the Desktop/VR choice).
+
+| Controller | Button | Action |
+|---|---|---|
+| Right | Trigger (hold / release) | Pick up and carry / put down |
+| Right | Stick left / right | Rotate the held object by 15° (wrist rotation also works) |
+| Right | Grip | Cancel: the object goes back |
+| Right | A | Start; during the session, a copy into the hand |
+| Right | B short / B held 2 s | To the side table / end the session |
+| Left | X | Symmetry axis (3 s) |
+| Left | Y held 2 s | Abort and restart |
+| Left | Menu (≡) or stick click, held 2 s | Abort and exit |
+
 ## Installation, Vizard version and dependencies
 Windows, WorldViz Vizard 8.3.1. Open `main.py` in the Vizard editor, press F5 and choose Desktop or VR (OpenXR). No external files or extra libraries – the scene is fully procedural.
 

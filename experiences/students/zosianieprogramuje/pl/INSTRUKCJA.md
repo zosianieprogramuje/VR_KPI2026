@@ -72,6 +72,20 @@ Planowane na zajęcia 3 (pełne ćwiczenie): etapy wprowadzenie → porządek �
 
 Operator może korzystać z klawiatury również w trybie VR.
 
+### Wersja na gogle Quest (`main_quest.py`)
+Kopia `main.py`, która od razu startuje w VR (Quest przez Link lub Air Link na komputerze z Windows) i obsługuje wszystkie funkcje kontrolerami. Klawiatura nadal działa dla operatora. Główny punkt wejścia to nadal `main.py` (z wyborem Desktop/VR).
+
+| Kontroler | Przycisk | Działanie |
+|---|---|---|
+| Prawy | Spust (przytrzymaj / puść) | Podnieś i nieś / odłóż |
+| Prawy | Gałka w lewo / w prawo | Obrót trzymanego przedmiotu co 15° (działa też obrót nadgarstka) |
+| Prawy | Ścisk (grip) | Odwołaj: przedmiot wraca na miejsce |
+| Prawy | A | Start; w trakcie sesji kopia do dłoni |
+| Prawy | B krótko / B przytrzymane 2 s | Na stolik / zakończ sesję |
+| Lewy | X | Oś symetrii (3 s) |
+| Lewy | Y przytrzymane 2 s | Przerwij i zacznij od nowa |
+| Lewy | Menu (≡) lub wciśnięta gałka, przytrzymane 2 s | Przerwij i wyjdź |
+
 ## Instalacja, wersja Vizarda i zależności
 Windows, WorldViz Vizard 8.3.1. Otwórz `main.py` w edytorze Vizarda, naciśnij F5 i wybierz Desktop lub VR (OpenXR). Brak plików zewnętrznych i dodatkowych bibliotek – scena jest w całości proceduralna.
 
