@@ -5,8 +5,9 @@
 #
 # Based on template/main.py from XR-LivingLab-OpenVR (XR Living Lab, IP PAN),
 # GPL-3.0. Modified 2026-12-18: still-life scene in the manner of Paul Cezanne,
-# moving / duplicating objects, out-of-frame shelf, symmetry axis, drying paint
-# stages with markers 20-22 and 40-43. Startup, controller and BIOPAC footer
+# free carrying of objects in the hand, duplicating, side table with props
+# outside the frame, symmetry axis, drying paint stages with markers 20-22, 29
+# and 40-43. Startup, controller and BIOPAC footer
 # from the template kept; session control extended with scene hooks.
 # Na podstawie template/main.py (XR-LivingLab-OpenVR, GPL-3.0); zmieniono 2026-12-18.
 """DeadArt Simulator - Vizard 8.3.1. No external assets or BIOPAC required.
@@ -139,14 +140,25 @@ OPEN_CY = 1.45           # centre of the frame opening / srodek otworu ramy
 TABLE_Y = 0.95           # table top inside the painting / blat stolu w obrazie
 TABLE_Z = 2.45
 ITEM_Y = TABLE_Y + 0.02  # where objects stand / poziom stawiania przedmiotow
-SLOT_XS = [-0.625, -0.375, -0.125, 0.125, 0.375, 0.625]
-SLOT_ZS = [FRAME_Z + 0.22, FRAME_Z + 0.42, FRAME_Z + 0.62]
-SHELF_XS = [1.15, 1.35, 1.55, 1.75]
-SHELF_Y = 0.95
-SHELF_Z = FRAME_Z - 0.17
+# Free placement areas ((x min, x max), (z min, z max)) / Obszary swobodnego odkladania
+FRAME_AREA = ((-0.82, 0.82), (FRAME_Z + 0.08, TABLE_Z + 0.37))   # table in the painting / stol w obrazie
+SIDE_X, SIDE_Z = 1.45, 1.72      # side table with props, outside the painting / stolik z rekwizytami
+SIDE_W, SIDE_D = 0.80, 0.42
+SIDE_Y = 0.90                    # side table top / blat stolika
+SIDE_AREA = ((SIDE_X - SIDE_W / 2, SIDE_X + SIDE_W / 2),
+             (SIDE_Z - SIDE_D / 2, SIDE_Z + SIDE_D / 2))
+AIM_MARGIN = 0.15        # pointer may miss the table edge a bit / wskaznik moze lekko chybic
+TOUCH = 0.75             # neighbours may touch and overlap a little / sasiedzi moga sie lekko stykac
+MOVE_MIN = 0.02          # MOVE marker only above 2 cm / marker MOVE dopiero od 2 cm
+SETTING_REACH = 0.15     # "setting" paint: max shift in metres / zastyganie: maks. przesuniecie
+TACKY_HOLD = 0.5         # "tacky" paint: hold before it comes off / lepka: przytrzymanie
+GRAB_SECONDS = 0.25      # flight into the hand / lot do dloni
+HAND_SIZE = 0.16         # object size in the hand (m) / wielkosc przedmiotu w dloni
+HAND_OFFSET_DESKTOP = [0.16, -0.17, 0.50]   # lower right of the view / prawy dol widoku
+HAND_OFFSET_VR = [0.0, -0.02, 0.07]         # just above the controller / tuz nad kontrolerem
 MAX_COPIES = 3
-MAX_ITEMS = 18           # crowd limit with copies / limit tloku razem z kopiami
-SHELF_SCALE = 0.6        # objects shrink on the shelf / na polce przedmioty sie zmniejszaja
+MAX_ITEMS = 24           # crowd limit with props and copies / limit tloku z rekwizytami i kopiami
+SHELF_SCALE = 0.6        # objects shrink on the side table / na stoliku przedmioty sa mniejsze
 AXIS_SECONDS = 3.0
 
 # Drying paint: (start second, marker code, marker name, label, gloss, move time)
@@ -160,7 +172,7 @@ PAINT_STAGES = [
 PAINT_TEXT = [
     u'Farba jest mokra. Wszystko jeszcze mo\u017cna zmieni\u0107.',
     u'Farba g\u0119stnieje. Przedmioty poruszaj\u0105 si\u0119 wolniej.',
-    u'Farba zastyga. Mo\u017cna przesun\u0105\u0107 tylko o jedno pole.',
+    u'Farba zastyga. Mo\u017cna przesun\u0105\u0107 ju\u017c tylko odrobin\u0119.',
     u'Farba wysch\u0142a. Obraz zostaje taki, jaki jest.',
 ]
 INTRO_TEXT = (u'DeadArt Simulator\n'
@@ -169,8 +181,9 @@ INTRO_TEXT = (u'DeadArt Simulator\n'
               u'ENTER / A \u2013 start   R \u2013 od nowa   ESC \u2013 wyj\u015bcie')
 END_TEXT = (u'Koniec. Farba wysch\u0142a, obraz jest gotowy.\n'
             u'R \u2013 od nowa   ESC \u2013 wyj\u015bcie')
-HELP_TEXT = (u'Klik / spust: wybierz i od\u0142\u00f3\u017c   Q: duplikuj   '
-             u'X: poza ram\u0119   S: o\u015b symetrii   R: od nowa   ESC: wyj\u015bcie')
+HELP_TEXT = (u'Przytrzymaj mysz / spust: podnie\u015b i nie\u015b   Pu\u015b\u0107: od\u0142\u00f3\u017c   '
+             u'K\u00f3\u0142ko: obr\u00f3\u0107   Prawy: odwo\u0142aj\n'
+             u'Q: kopia   X: na stolik   S: o\u015b symetrii   R: od nowa   ESC: wyj\u015bcie')
 
 
 def no_pick(node):
@@ -349,8 +362,14 @@ blob.setPosition([OPEN_W / 2 + fw / 2, OPEN_CY - OPEN_H / 2 - fw / 2, FRAME_Z - 
 blob.color([0.80, 0.25, 0.12])
 no_pick(blob)
 
-# Shelf "outside the frame" / Polka "poza rama"
-sketch_box([0.85, 0.03, 0.22], [sum(SHELF_XS) / 4, SHELF_Y - 0.015, SHELF_Z])
+# Side table with props "outside the frame" (pencil sketch like the room).
+# Stolik z rekwizytami "poza rama" (szkic olowkiem jak sala).
+sketch_box([SIDE_W, 0.03, SIDE_D], [SIDE_X, SIDE_Y - 0.015, SIDE_Z])
+for lx in (-1, 1):
+    for lz in (-1, 1):
+        sketch_box([0.03, SIDE_Y - 0.03, 0.03],
+                   [SIDE_X + lx * (SIDE_W / 2 - 0.04), (SIDE_Y - 0.03) / 2,
+                    SIDE_Z + lz * (SIDE_D / 2 - 0.04)])
 
 # Symmetry axis / Os symetrii
 axis_line = box([0.006, 0.9, 0.006], [0, TABLE_Y + 0.45, TABLE_Z], [1.0, 0.95, 0.7])
@@ -376,8 +395,8 @@ help_text.fontSize(18)
 help_text.color(GRAPHITE)
 
 
-# --- Slots and objects / Pola i przedmioty ---
-pick_map = {}   # node id -> Item or Slot / id wezla -> przedmiot lub pole
+# --- Objects / Przedmioty ---
+pick_map = {}   # node id -> Item / id wezla -> przedmiot
 
 
 def node_key(node):
@@ -392,8 +411,8 @@ def register(node, target):
 
 
 def lookup(node):
-    """Find the Item/Slot for a picked node, also via its parents.
-    Znajdz przedmiot/pole dla wskazanego wezla, takze przez rodzicow."""
+    """Find the Item for a picked node, also via its parents.
+    Znajdz przedmiot dla wskazanego wezla, takze przez rodzicow."""
     todo, seen = [node], set()
     while todo:
         current = todo.pop()
@@ -408,24 +427,6 @@ def lookup(node):
         except Exception:
             pass
     return None
-
-
-class Slot(object):
-    def __init__(self, pos, in_frame):
-        self.pos = pos
-        self.in_frame = in_frame
-        self.occupant = None
-        self.disc = vizshape.addCylinder(height=0.004, radius=0.07, slices=24)
-        self.disc.setPosition([pos[0], pos[1] + 0.004, pos[2]])
-        self.disc.color([0.95, 0.9, 0.6])
-        self.disc.alpha(0.35)
-        self.disc.visible(False)
-        register(self.disc, self)
-
-
-frame_slots = [Slot([x, ITEM_Y, z], True) for z in SLOT_ZS for x in SLOT_XS]
-shelf_slots = [Slot([x, SHELF_Y, SHELF_Z], False) for x in SHELF_XS]
-all_slots = frame_slots + shelf_slots
 
 
 def build_apple(color):
@@ -565,6 +566,47 @@ START_LAYOUT = [
 ]
 
 
+def build_goblet(color):
+    body = lathe([(0, 0), (0.045, 0), (0.045, 0.006), (0.008, 0.016), (0.007, 0.08),
+                  (0.02, 0.095), (0.045, 0.13), (0.05, 0.17)], segments=24)
+    body.color(color)
+    return [(body, color)]
+
+
+def build_onion(color):
+    body = lathe([(0, 0), (0.02, 0.003), (0.042, 0.025), (0.045, 0.045), (0.033, 0.07),
+                  (0.012, 0.09), (0.004, 0.11), (0, 0.112)], segments=20)
+    body.color(color)
+    return [(body, color)]
+
+
+def build_plate(color):
+    body = lathe([(0, 0), (0.06, 0), (0.07, 0.006), (0.11, 0.012), (0.115, 0.018)])
+    body.color(color)
+    return [(body, color)]
+
+
+# Props waiting on the side table outside the painting (white sketches until
+# they are put into the painting). Same columns as ITEM_TYPES.
+# Rekwizyty na stoliku poza obrazem (bialy szkic, dopoki nie trafia do obrazu).
+PROP_TYPES = [
+    ('pear',   build_pear,   [0.62, 0.66, 0.28], False, 2.1, 0.045, 0.1),
+    ('bottle', build_bottle, [0.42, 0.12, 0.14], False, 2.0, 0.047, 0.0),
+    ('goblet', build_goblet, [0.80, 0.78, 0.55], False, 2.0, 0.050, 0.0),
+    ('onion',  build_onion,  [0.72, 0.38, 0.22], True,  2.1, 0.045, 0.1),
+    ('plate',  build_plate,  [0.92, 0.91, 0.86], False, 2.0, 0.115, 0.0),
+]
+
+
+PROP_LAYOUT = [
+    (1.17, 1.62, 20),    # pear / gruszka
+    (1.32, 1.84, 0),     # bottle / butelka
+    (1.13, 1.83, 0),     # goblet / kielich
+    (1.42, 1.60, 40),    # onion / cebula
+    (1.66, 1.72, 0),     # plate / talerz
+]
+
+
 class Item(object):
     def __init__(self, kind, builder, color, is_round, scale=1.0, base_r=0.05,
                  origin=None):
@@ -583,32 +625,40 @@ class Item(object):
             register(node, self)
         register(self.group, self)
         self.group.setScale([scale] * 3)
-        self.slot = None
         self.in_frame = True
+        self.rest = None                # where it stands / gdzie stoi [x, y, z]
+        self.rest_yaw = 0.0
+        self.start = None               # start layout (x, z, yaw, in_frame) / uklad startowy
+        # Largest dimension at scale 1, used to fit it in the hand.
+        # Najwiekszy wymiar przy skali 1, zeby zmiescil sie w dloni.
+        self.unit_size = 2.5 * base_r
+        try:
+            bb = self.group.getBoundingBox()
+            self.unit_size = max(bb.width, bb.height, bb.depth) / float(scale) or self.unit_size
+        except Exception:
+            pass
+
+    def radius(self, in_frame=None):
+        """Base radius in metres in the frame or on the side table.
+        Promien podstawy w metrach w obrazie lub na stoliku."""
+        if in_frame is None:
+            in_frame = self.in_frame
+        return self.base_r * self.scale * (1.0 if in_frame else SHELF_SCALE)
 
     @property
     def footprint(self):
-        """Base radius in metres as seen now (for collisions, ring, rolling).
-        Promien podstawy w metrach w tej chwili (kolizje, pierscien, toczenie)."""
-        return self.base_r * self.group.getScale()[0]
+        return self.radius()
 
-    def place_at(self, pos, yaw=0):
-        """Put the item at a free position on the table (start layout).
-        Postaw przedmiot w dowolnym miejscu stolu (uklad startowy)."""
-        if self.slot is not None:
-            self.slot.occupant = None
-        self.slot = None
+    def place_at(self, pos, yaw=0, in_frame=True):
+        """Put the item down at once (start layout, reset).
+        Postaw przedmiot od razu (uklad startowy, reset)."""
+        self.group.endAction()
+        self.group.setParent(viz.WORLD)
         self.group.setPosition(pos)
         self.group.setEuler([yaw, 0, 0])
-        self.set_in_frame(True)
-
-    def place(self, slot):
-        if self.slot is not None:
-            self.slot.occupant = None
-        self.slot = slot
-        slot.occupant = self
-        self.group.setPosition(slot.pos)
-        self.set_in_frame(slot.in_frame)
+        self.rest = list(pos)
+        self.rest_yaw = yaw
+        self.set_in_frame(in_frame)
 
     def set_in_frame(self, in_frame):
         self.in_frame = in_frame
@@ -622,8 +672,6 @@ class Item(object):
         apply_gloss_to(self)
 
     def remove(self):
-        if self.slot is not None:
-            self.slot.occupant = None
         for node, _ in self.parts:
             pick_map.pop(node_key(node), None)
         pick_map.pop(node_key(self.group), None)
@@ -631,16 +679,9 @@ class Item(object):
 
 
 items = []
-selected = None
 paint_index = 0
 axis_until = 0.0
 session_state = 'INTRO'   # INTRO, RUN, DONE
-
-select_ring = vizshape.addCylinder(height=0.004, radius=0.085, slices=28)
-select_ring.color([1.0, 0.85, 0.3])
-select_ring.emissive([0.6, 0.45, 0.1])
-select_ring.visible(False)
-no_pick(select_ring)
 
 
 def current_gloss():
@@ -669,60 +710,23 @@ def apply_paint_stage():
 
 
 def build_items():
-    for (kind, builder, color, is_round, scale, base_r, jitter), (x, z, yaw) in zip(
-            ITEM_TYPES, START_LAYOUT):
+    rows = ([(t, p, True) for t, p in zip(ITEM_TYPES, START_LAYOUT)]
+            + [(t, p, False) for t, p in zip(PROP_TYPES, PROP_LAYOUT)])
+    for (kind, builder, color, is_round, scale, base_r, jitter), (x, z, yaw), in_frame in rows:
         # Every apple is a little different / Kazde jablko jest troche inne
         size = scale * random.uniform(1.0 - jitter, 1.0 + jitter)
         item = Item(kind, builder, color, is_round, size, base_r)
-        item.place_at([x, ITEM_Y, z], yaw)
+        item.start = (x, z, yaw, in_frame)
+        item.place_at([x, zone_y(in_frame), z], yaw, in_frame)
         items.append(item)
-
-
-def show_free_slots(show):
-    for slot in all_slots:
-        slot.disc.visible(bool(show) and slot.occupant is None)
-
-
-def select(item):
-    global selected
-    selected = None if selected is item else item
-    select_ring.visible(selected is not None)
-    if selected is not None:
-        r = (selected.footprint + 0.02) / 0.085   # ring fits the object / pierscien wg wielkosci
-        select_ring.setScale([r, 1, r])
-    show_free_slots(selected is not None)
 
 
 def interactive():
     return session_state == 'RUN' and PAINT_STAGES[paint_index][5] is not None
 
 
-def move_to(item, slot):
-    if slot.occupant is not None or not interactive():
-        return
-    stage = PAINT_STAGES[paint_index]
-    if stage[2] == 'PAINT_SETTING':
-        cur = item.group.getPosition()
-        dx = abs(slot.pos[0] - cur[0])
-        dz = abs(slot.pos[2] - cur[2])
-        if slot.in_frame != item.in_frame or dx > 0.3 or dz > 0.25:
-            info_text.message(u'Farba zastyga: tylko o jedno pole.')
-            return
-    was_in_frame = item.in_frame
-    old_slot = item.slot
-    if old_slot is not None:
-        old_slot.occupant = None
-    item.slot = slot
-    slot.occupant = item
-    item.group.endAction()
-    item.group.runAction(vizact.moveTo(slot.pos, time=stage[5],
-                                       interpolate=vizact.easeInOut))
-    item.set_in_frame(slot.in_frame)
-    if was_in_frame and not slot.in_frame:
-        marker(21, 'OUT_OF_FRAME')
-    else:
-        marker(20, 'MOVE')
-    select(None)
+def stage_name():
+    return PAINT_STAGES[paint_index][2]
 
 
 def not_ready_message():
@@ -732,84 +736,501 @@ def not_ready_message():
         info_text.message(END_TEXT)
 
 
-def on_pick(node):
-    target = lookup(node)
-    print('PICK / WYBOR:', node, '->', type(target).__name__ if target else None)
+# --- Free carrying: pick up, hold in the hand, put down anywhere ---
+# --- Swobodne przenoszenie: podnies, trzymaj w dloni, odloz gdziekolwiek ---
+# The landing point is computed from the pointer ray and the table plane, so the
+# object in the hand never hides the target. Scripted animations, no physics.
+# Miejsce odlozenia liczone z promienia wskaznika i plaszczyzny stolu, wiec
+# przedmiot w dloni nie zaslania celu. Animacje skryptowe, bez fizyki.
+
+def zone_y(in_frame):
+    return ITEM_Y if in_frame else SIDE_Y
+
+
+def zone_bounds(in_frame):
+    return FRAME_AREA if in_frame else SIDE_AREA
+
+
+def clamp_to_zone(x, z, r, in_frame):
+    (x0, x1), (z0, z1) = zone_bounds(in_frame)
+    m = 0.6 * r                       # may overhang a little / moze lekko wystawac
+    x = min(max(x, x0 + m), x1 - m)
+    z = min(max(z, z0 + m), z1 - m)
+    return x, z
+
+
+def free_spot(item, x, z, in_frame, r=None):
+    """Nearest spot where the item does not sink into neighbours; None if no room.
+    Searches rings around the pointed spot (2.5 cm steps, up to 50 cm).
+    Najblizsze miejsce, w ktorym przedmiot nie wchodzi w sasiadow; None gdy brak.
+    Szuka po okregach wokol wskazanego punktu (co 2,5 cm, do 50 cm)."""
+    if r is None:
+        r = item.radius(in_frame)
+    others = [(o.rest[0], o.rest[2], TOUCH * (r + o.radius())) for o in items
+              if o is not item and o.rest is not None and o.in_frame == in_frame]
+
+    def fits(px, pz):
+        return all(math.hypot(px - ox, pz - oz) >= need for ox, oz, need in others)
+
+    x, z = clamp_to_zone(x, z, r, in_frame)
+    if fits(x, z):
+        return x, z
+    for ring in range(1, 21):
+        d = 0.025 * ring
+        best = None
+        for k in range(24):
+            a = 2 * math.pi * k / 24
+            px, pz = clamp_to_zone(x + d * math.cos(a), z + d * math.sin(a), r, in_frame)
+            if fits(px, pz):
+                dist = math.hypot(px - x, pz - z)
+                if best is None or dist < best[0]:
+                    best = (dist, px, pz)
+        if best is not None:
+            return best[1], best[2]
+    return None
+
+
+def pointer_ray():
+    """(start, direction) of the mouse ray (desktop) or controller ray (VR).
+    (poczatek, kierunek) promienia myszy (desktop) lub kontrolera (VR)."""
+    if mode == 'DESKTOP':
+        line = viz.MainWindow.screenToWorld(viz.mouse.getPosition())
+        return list(line.begin), list(line.dir)
+    try:
+        hand = display[1].getRightHand()
+        if hand is not None:
+            m = hand.getMatrix()
+            return list(m.getPosition()), list(m.getForward())
+    except Exception:
+        pass
+    m = viz.MainView.getMatrix()       # fallback: head gaze / zapas: wzrok glowy
+    return list(m.getPosition()), list(m.getForward())
+
+
+def hit_plane(start, d, y):
+    if abs(d[1]) < 1e-6:
+        return None
+    t = (y - start[1]) / d[1]
+    if t <= 0:
+        return None
+    return [start[0] + d[0] * t, y, start[2] + d[2] * t], t
+
+
+def through_opening(start, d, t_hit):
+    """True if the ray reaches the painting through the frame, not the wall.
+    Prawda, gdy promien wchodzi w obraz przez rame, a nie przez sciane."""
+    if start[2] >= FRAME_Z or abs(d[2]) < 1e-6:
+        return True
+    t = (FRAME_Z - start[2]) / d[2]
+    if t <= 0 or t > t_hit:
+        return False
+    x, y = start[0] + d[0] * t, start[1] + d[1] * t
+    return abs(x) < OPEN_W / 2 and abs(y - OPEN_CY) < OPEN_H / 2
+
+
+def ray_target():
+    """Where the pointer meets a table: (x, z, in_frame) or None.
+    Gdzie wskaznik trafia w stol: (x, z, w_ramie) albo None."""
+    start, d = pointer_ray()
+    for in_frame in (True, False):
+        hit = hit_plane(start, d, zone_y(in_frame))
+        if hit is None:
+            continue
+        p, t = hit
+        (x0, x1), (z0, z1) = zone_bounds(in_frame)
+        if not (x0 - AIM_MARGIN < p[0] < x1 + AIM_MARGIN
+                and z0 - AIM_MARGIN < p[2] < z1 + AIM_MARGIN):
+            continue
+        if in_frame and not through_opening(start, d, t):
+            continue
+        return p[0], p[2], in_frame
+    return None
+
+
+def item_under_pointer():
+    start, d = pointer_ray()
+    if mode == 'DESKTOP':
+        info = viz.pick(info=True)
+    else:
+        info = viz.intersect(start, [start[i] + d[i] * 6 for i in range(3)])
+    if not info.valid:
+        return None
+    target = lookup(info.object)
+    return target if isinstance(target, Item) else None
+
+
+def flat_disc(radius, color, alpha):
+    node = vizshape.addCylinder(height=0.002, radius=radius, slices=32)
+    node.color(color)
+    node.alpha(alpha)
+    try:
+        node.disable(viz.LIGHTING)
+    except Exception:
+        pass
+    node.visible(False)
+    no_pick(node)
+    return node
+
+
+shadow = flat_disc(1.0, [0.08, 0.06, 0.05], 0.35)        # landing spot / miejsce odlozenia
+reach = flat_disc(1.0, [1.0, 0.92, 0.6], 0.18)           # "setting" range / zasieg przy zastyganiu
+
+# The hand: follows the view (desktop) or the controller (VR).
+# Dlon: podaza za widokiem (desktop) lub kontrolerem (VR).
+hand_root = viz.addGroup()
+hand_anchor = viz.addGroup()
+hand_anchor.setParent(hand_root)
+hand_anchor.setPosition(HAND_OFFSET_DESKTOP if mode == 'DESKTOP' else HAND_OFFSET_VR)
+palm = vizshape.addSphere(radius=1.0, slices=18, stacks=10)
+palm.setParent(hand_anchor)
+palm.setScale([0.055, 0.014, 0.065])
+palm.setPosition([0, -0.016, 0])
+palm.color(PAPER)                     # pencil-sketch hand / dlon jak szkic
+thumb = vizshape.addSphere(radius=1.0, slices=12, stacks=8)
+thumb.setParent(hand_anchor)
+thumb.setScale([0.014, 0.012, 0.035])
+thumb.setPosition([-0.055, -0.006, 0.01])
+thumb.setEuler([-30, 0, 0])
+thumb.color(PAPER)
+for node in (palm, thumb):
+    no_pick(node)
+hand_anchor.visible(mode == 'VR')
+
+if mode == 'VR':
+    # Pointer ray from the controller / Promien wskaznika z kontrolera
+    viz.startLayer(viz.LINES)
+    viz.vertexColor(1.0, 0.9, 0.5)
+    viz.vertex(0, 0, 0)
+    viz.vertex(0, 0, 3)
+    laser = viz.endLayer()
+    laser.setParent(hand_root)
+    no_pick(laser)
+
+held = None          # item in the hand / przedmiot w dloni
+hold_yaw = 0.0       # rotation in the hand / obrot w dloni
+held_is_new_copy = False
+pending = None       # tacky paint or dry nudge: [item, t0, grab?] / lepka farba lub drgniecie
+last_target = None   # (x, z, in_frame) of the shadow / cien
+
+
+def update_hand():
+    if mode == 'DESKTOP':
+        hand_root.setMatrix(viz.MainView.getMatrix())
+        return
+    try:
+        hand = display[1].getRightHand()
+        if hand is not None:
+            hand_root.setMatrix(hand.getMatrix())
+    except Exception:
+        pass
+
+
+def world_to_hand(pos):
+    try:
+        return hand_anchor.getMatrix(viz.ABS_GLOBAL).inverse().preMultVec(pos)
+    except Exception:
+        return [0, 0, 0]
+
+
+def hand_scale(item):
+    return HAND_SIZE / max(item.unit_size, 0.01)
+
+
+def take_in_hand(item, new_copy=False):
+    """Item flies (0.25 s) from the table into the hand.
+    Przedmiot plynie (0,25 s) ze stolu do dloni."""
+    global held, hold_yaw, held_is_new_copy
+    update_hand()
+    world = item.group.getPosition(viz.ABS_GLOBAL)
+    item.group.endAction()
+    item.group.setParent(hand_anchor)
+    item.group.setPosition(world_to_hand(world))
+    hold_yaw = 20.0                   # 3/4 view / ujecie 3/4
+    item.group.setEuler([hold_yaw, 0, 0])
+    item.group.runAction(vizact.parallel(
+        vizact.moveTo([0, 0, 0], time=GRAB_SECONDS, interpolate=vizact.easeOut),
+        vizact.sizeTo([hand_scale(item)] * 3, time=GRAB_SECONDS, interpolate=vizact.easeOut)))
+    held = item
+    held_is_new_copy = new_copy
+    palm.visible(True)
+    hand_anchor.visible(True)
+
+
+def leave_hand(item, pos, yaw, in_frame, seconds):
+    """Item flies from the hand (or its spot) to pos. Przedmiot plynie do pos."""
+    world = item.group.getPosition(viz.ABS_GLOBAL)
+    current = item.group.getScale(viz.ABS_GLOBAL)[0]
+    item.group.endAction()
+    item.group.setParent(viz.WORLD)
+    item.group.setPosition(world)
+    item.group.setEuler([yaw, 0, 0])
+    item.set_in_frame(in_frame)               # colour, gloss, final size / kolor, polysk, rozmiar
+    final = item.group.getScale()[0]
+    item.group.setScale([current] * 3)
+    item.group.runAction(vizact.parallel(
+        vizact.moveTo(pos, time=seconds, interpolate=vizact.easeInOut),
+        vizact.sizeTo([final] * 3, time=seconds, interpolate=vizact.easeInOut)))
+    item.rest = list(pos)
+    item.rest_yaw = yaw
+
+
+def empty_hand():
+    global held, held_is_new_copy, last_target
+    held = None
+    held_is_new_copy = False
+    last_target = None
+    shadow.visible(False)
+    reach.visible(False)
+    hand_anchor.visible(mode == 'VR')
+
+
+def return_held(seconds=0.35):
+    """Put the held item back where it was (or dissolve a fresh copy).
+    Odloz trzymany przedmiot tam, skad go wzieto (albo rozpusc nowa kopie)."""
+    if held is None:
+        return
+    item = held
+    if held_is_new_copy:
+        item.remove()
+        items.remove(item)
+        if item.origin is not None:
+            item.origin.copies -= 1
+    else:
+        leave_hand(item, item.rest, item.rest_yaw, item.in_frame, seconds)
+    empty_hand()
+
+
+def held_world_yaw():
+    try:
+        return held.group.getEuler(viz.ABS_GLOBAL)[0]
+    except Exception:
+        return held.rest_yaw
+
+
+def put_down(item, x, z, in_frame, yaw, was_new_copy):
+    """Final placement + markers / Odlozenie + markery."""
+    old_in_frame = item.in_frame
+    old = item.rest
+    pos = [x, zone_y(in_frame), z]
+    leave_hand(item, pos, yaw, in_frame, PAINT_STAGES[paint_index][5] or 0.5)
+    if was_new_copy:
+        marker(22, 'DUPLICATE')
+    elif old_in_frame and not in_frame:
+        marker(21, 'OUT_OF_FRAME')
+    elif old is None or in_frame != old_in_frame or math.hypot(x - old[0], z - old[2]) > MOVE_MIN:
+        marker(20, 'MOVE')
+
+
+def drop_held():
+    """Release: land on the shadow, or go back if there is no valid spot.
+    Puszczenie: laduje na cieniu albo wraca, gdy miejsce jest niewlasciwe."""
+    if held is None:
+        return
+    if last_target is None:
+        info_text.message(u'Tu nie da si\u0119 go od\u0142o\u017cy\u0107, wraca na miejsce.')
+        return_held()
+        return
+    x, z, in_frame = last_target
+    item, new_copy = held, held_is_new_copy
+    yaw = held_world_yaw()
+    empty_hand()
+    put_down(item, x, z, in_frame, yaw, new_copy)
+
+
+def update_shadow():
+    """Shadow on the table under the pointer = where the item will land.
+    Cien na stole pod wskaznikiem = tu wyladuje przedmiot."""
+    global last_target
+    last_target = None
+    hit = ray_target()
+    setting = stage_name() == 'PAINT_SETTING' and held.rest is not None
+    if setting:
+        rx, rz = held.rest[0], held.rest[2]
+        reach.setPosition([rx, zone_y(held.in_frame) + 0.002, rz])
+        reach.setScale([SETTING_REACH + held.radius(), 1, SETTING_REACH + held.radius()])
+        reach.visible(True)
+    if hit is None:
+        shadow.visible(False)
+        return
+    x, z, in_frame = hit
+    if setting:
+        if in_frame != held.in_frame:
+            shadow.visible(False)
+            return
+        dx, dz = x - rx, z - rz
+        d = math.hypot(dx, dz)
+        if d > SETTING_REACH:
+            x, z = rx + dx / d * SETTING_REACH, rz + dz / d * SETTING_REACH
+    spot = free_spot(held, x, z, in_frame)
+    if setting and (spot is None or math.hypot(spot[0] - rx, spot[1] - rz) > SETTING_REACH + 0.02):
+        spot = (rx, rz)               # no room nearby: stays put / brak miejsca: zostaje
+    if spot is None:
+        shadow.visible(False)
+        return
+    r = held.radius(in_frame)
+    shadow.setPosition([spot[0], zone_y(in_frame) + 0.004, spot[1]])
+    shadow.setScale([r, 1, r])
+    shadow.visible(True)
+    last_target = (spot[0], spot[1], in_frame)
+
+
+def press():
+    """Button down (mouse / trigger) on an item. Nacisniecie na przedmiocie."""
+    global pending
+    if held is not None or pending is not None:
+        return
+    item = item_under_pointer()
+    print('PRESS / NACISNIECIE ->', item.kind if item else None)
     if not interactive():
-        not_ready_message()
+        if item is not None and session_state == 'RUN':
+            pending = [item, time.monotonic(), False]     # dry: only a nudge / sucha: drgniecie
+            info_text.message(u'Farba wysch\u0142a. Przedmiot ju\u017c si\u0119 nie oderwie.')
+        else:
+            not_ready_message()
         return
-    if isinstance(target, Item):
-        select(target)
-    elif isinstance(target, Slot) and selected is not None:
-        move_to(selected, target)
-
-
-def desktop_click():
-    if mode != 'DESKTOP':
+    if item is None:
         return
-    info = viz.pick(info=True)
-    print('CLICK / KLIK, hit:', bool(info.valid))
-    if info.valid:
-        on_pick(info.object)
-    elif not interactive():
-        not_ready_message()
+    if stage_name() == 'PAINT_TACKY':
+        pending = [item, time.monotonic(), True]          # stuck for a moment / przyklejony
+        info_text.message(u'Farba lepka. Przytrzymaj chwil\u0119, a\u017c przedmiot si\u0119 oderwie.')
+        return
+    grab(item)
 
 
-def gaze_select():
-    # VR: head-gaze ray + right trigger (no eye tracker needed).
-    # VR: promien wzroku glowy + prawy spust (bez eye trackera).
-    pos = viz.MainView.getPosition()
-    yaw, pitch, _ = viz.MainView.getEuler()
-    y, p = math.radians(yaw), math.radians(pitch)
-    d = [math.sin(y) * math.cos(p), -math.sin(p), math.cos(y) * math.cos(p)]
-    end = [pos[i] + d[i] * 6 for i in range(3)]
-    info = viz.intersect(pos, end)
-    if info.valid:
-        on_pick(info.object)
+def grab(item):
+    take_in_hand(item)
+    marker(29, 'GRAB')
+
+
+def release():
+    """Button up. Puszczenie przycisku."""
+    global pending
+    if pending is not None:
+        item, _, will_grab = pending
+        pending = None
+        if item.rest is not None:
+            item.group.setPosition(item.rest)
+        if will_grab:
+            info_text.message(u'Za kr\u00f3tko. Lepka farba trzyma przedmiot.')
+        return
+    drop_held()
+
+
+def cancel():
+    """Right mouse button: put it back. Prawy przycisk: odloz na miejsce."""
+    if held is not None:
+        return_held()
+
+
+def rotate_held(step):
+    global hold_yaw
+    if held is None:
+        return
+    hold_yaw += step
+    held.group.setEuler([hold_yaw, 0, 0])
+
+
+def update_pending():
+    """Trembling of a stuck (tacky) or dry item. Drzenie przyklejonego lub suchego."""
+    global pending
+    if pending is None:
+        return
+    item, t0, will_grab = pending
+    t = time.monotonic() - t0
+    if item.rest is not None:
+        a = 0.004 * math.sin(t * 70)
+        item.group.setPosition([item.rest[0] + a, item.rest[1], item.rest[2]])
+    limit = TACKY_HOLD if will_grab else 0.3
+    if t >= limit:
+        pending = None
+        if item.rest is not None:
+            item.group.setPosition(item.rest)
+        if will_grab and interactive():
+            grab(item)
+
+
+trigger_down = False
+
+
+def update_vr_trigger():
+    """VR: hold the trigger to carry, release to put down.
+    VR: przytrzymaj spust, aby niesc, pusc, aby odlozyc."""
+    global trigger_down
+    if mode != 'VR':
+        return
+    xr = display[1]
+    try:
+        hand = xr.getRightHand()
+        focused = display[2].getSessionState() == xr.SESSION_STATE_FOCUSED
+        down = bool(focused and hand is not None
+                    and hand.getInputState(xr.CONTROLLER_TRIGGER_BUTTON))
+    except Exception:
+        down = False
+    if down and not trigger_down:
+        press()
+    elif trigger_down and not down:
+        release()
+    trigger_down = down
 
 
 def duplicate():
-    print('KEY Q / DUPLIKUJ, selected:', selected is not None)
+    """Q: a copy appears in the hand; the original stays on its spot.
+    Q: kopia pojawia sie w dloni, oryginal zostaje na miejscu."""
+    print('KEY Q / DUPLIKUJ, held:', held is not None)
     if not interactive():
         not_ready_message()
         return
-    if selected is None:
-        info_text.message(u'Najpierw kliknij przedmiot, potem Q.')
+    source = held or item_under_pointer()
+    if source is None:
+        info_text.message(u'Wska\u017c przedmiot (albo trzymaj go w d\u0142oni) i naci\u015bnij Q.')
         return
-    origin = selected.origin or selected
+    origin = source.origin or source
     if origin.copies >= MAX_COPIES:
         info_text.message(u'Tego przedmiotu jest ju\u017c wystarczaj\u0105co du\u017co.')
         return
     if len(items) >= MAX_ITEMS:
         info_text.message(u'Na stole nie zmie\u015bci si\u0119 ju\u017c nic wi\u0119cej.')
         return
-    free = [s for s in frame_slots if s.occupant is None]
-    if not free:
+    if held is not None and held_is_new_copy:
+        info_text.message(u'Najpierw od\u0142\u00f3\u017c kopi\u0119, kt\u00f3r\u0105 trzymasz.')
         return
-    sp = selected.group.getPosition()
-    free.sort(key=lambda s: (s.pos[0] - sp[0]) ** 2 + (s.pos[2] - sp[2]) ** 2)
+    if held is not None:
+        return_held()
     # A copy is never identical / Kopia nigdy nie jest identyczna
     tint = [min(1.0, max(0.0, c * random.uniform(0.88, 1.1))) for c in origin.color]
     copy = Item(origin.kind, origin.builder, tint, origin.is_round,
                 origin.scale * random.uniform(0.92, 1.08), origin.base_r, origin)
-    copy.place(free[0])
+    copy.group.setPosition(source.group.getPosition(viz.ABS_GLOBAL))
+    copy.set_in_frame(source.in_frame)
     origin.copies += 1
     items.append(copy)
-    marker(22, 'DUPLICATE')
-    select(None)
+    take_in_hand(copy, new_copy=True)
 
 
 def out_of_frame():
-    print('KEY X / POZA RAME, selected:', selected is not None)
+    """X: shortcut - item from the painting goes to the side table.
+    X: skrot - przedmiot z obrazu idzie na stolik obok."""
+    print('KEY X / POZA RAME, held:', held is not None)
     if not interactive():
         not_ready_message()
         return
-    if selected is None or not selected.in_frame:
-        info_text.message(u'Najpierw kliknij przedmiot w ramie, potem X.')
+    item = held or item_under_pointer()
+    if item is None or not item.in_frame or item.rest is None:
+        info_text.message(u'Wska\u017c przedmiot w obrazie (albo trzymaj go) i naci\u015bnij X.')
         return
-    free = [s for s in shelf_slots if s.occupant is None]
-    if free:
-        move_to(selected, free[0])
+    if stage_name() == 'PAINT_SETTING':
+        info_text.message(u'Farba zastyga. Przedmiot nie wyjdzie ju\u017c z obrazu.')
+        return
+    (x0, x1), (z0, z1) = SIDE_AREA
+    spot = free_spot(item, (x0 + x1) / 2, (z0 + z1) / 2, False)
+    if spot is None:
+        info_text.message(u'Na stoliku nie ma ju\u017c miejsca.')
+        return
+    yaw = held_world_yaw() if held is item else item.rest_yaw
+    new_copy = held is item and held_is_new_copy
+    if held is item:
+        empty_hand()
+    put_down(item, spot[0], spot[1], False, yaw, new_copy)
 
 
 def show_axis():
@@ -831,15 +1252,17 @@ def scene_start():
 
 
 def scene_end():
-    global session_state
+    global session_state, pending
     session_state = 'DONE'
-    select(None)
+    pending = None
+    return_held()
     info_text.message(END_TEXT)
 
 
 def scene_reset():
-    global session_state, paint_index, axis_until
-    select(None)
+    global session_state, paint_index, axis_until, pending
+    pending = None
+    return_held(0.01)
     for item in list(items):
         item.group.endAction()
         if item.origin is not None:
@@ -847,11 +1270,9 @@ def scene_reset():
             items.remove(item)
         else:
             item.copies = 0
-    for slot in all_slots:
-        slot.occupant = None
-    for item, (x, z, yaw) in zip(items, START_LAYOUT):
-        item.slot = None
-        item.place_at([x, ITEM_Y, z], yaw)
+    for item in items:
+        x, z, yaw, in_frame = item.start
+        item.place_at([x, zone_y(in_frame), z], yaw, in_frame)
     session_state = 'INTRO'
     paint_index = 0
     axis_until = 0.0
@@ -861,10 +1282,12 @@ def scene_reset():
 
 
 def scene_update(elapsed):
-    global paint_index
-    if selected is not None:
-        p = selected.group.getPosition()
-        select_ring.setPosition([p[0], p[1] + 0.003, p[2]])
+    global paint_index, pending
+    update_hand()
+    update_vr_trigger()
+    update_pending()
+    if held is not None:
+        update_shadow()
     if axis_until and time.monotonic() > axis_until:
         axis_line.visible(False)
     if session_state != 'RUN' or elapsed is None:
@@ -877,21 +1300,18 @@ def scene_update(elapsed):
         apply_paint_stage()
         info_text.message(PAINT_TEXT[paint_index])
         if stage[5] is None:
-            select(None)
+            pending = None
+            drop_held()       # paint dried: put it down where it points / farba wyschla: odloz
 
 
 build_items()
 apply_paint_stage()
 
-if mode == 'VR':
-    reticle = vizshape.addSphere(radius=0.006)
-    reticle.color([1.0, 0.9, 0.5])
-    reticle.emissive([1.0, 0.9, 0.5])
-    no_pick(reticle)
-    reticle_link = viz.link(viz.MainView, reticle)
-    reticle_link.preTrans([0, 0, 1.5])
-
-vizact.onmousedown(viz.MOUSEBUTTON_LEFT, desktop_click)
+vizact.onmousedown(viz.MOUSEBUTTON_LEFT, lambda: mode == 'DESKTOP' and press())
+vizact.onmouseup(viz.MOUSEBUTTON_LEFT, lambda: mode == 'DESKTOP' and release())
+vizact.onmousedown(viz.MOUSEBUTTON_RIGHT, cancel)
+vizact.onwheelup(rotate_held, 15)
+vizact.onwheeldown(rotate_held, -15)
 for key, action in (('q', duplicate), ('x', out_of_frame), ('s', show_axis)):
     vizact.onkeydown(key, action)
     vizact.onkeydown(key.upper(), action)   # Caps Lock / Shift
@@ -1044,7 +1464,7 @@ def update():
 
 buttons = ControllerButtons(display, [
     ('CONTROLLER_A_BUTTON',start),
-    ('CONTROLLER_TRIGGER_BUTTON',gaze_select),  # DeadArt: select / wybor
+    # Trigger (hold = carry) is read in scene_update / Spust (przytrzymanie = niesienie) w scene_update
     ('CONTROLLER_B_BUTTON',end),
 ])
 vizact.onkeydown(viz.KEY_RETURN,start)
@@ -1072,4 +1492,4 @@ def on_exit():
 vizact.onkeydown(viz.KEY_ESCAPE, request_exit)
 viz.callback(viz.EXIT_EVENT,on_exit)
 vizact.onupdate(0,update)
-print('ENTER/A: START | click/trigger: select | Q: duplicate | X: out of frame | S: axis | SPACE: TEST | E/B: END | R: RESET | HOME: view | ESC: exit')
+print('ENTER/A: START | hold mouse/trigger: carry, release: put down | wheel: rotate | right: cancel | Q: copy to hand | X: out of frame | S: axis | SPACE: TEST | E/B: END | R: RESET | HOME: view | ESC: exit')

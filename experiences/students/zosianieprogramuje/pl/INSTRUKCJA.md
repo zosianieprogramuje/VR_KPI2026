@@ -14,7 +14,7 @@
 Autorzy zachowują prawa autorskie do własnego wkładu. Zobacz [zasady współpracy i autorstwa](https://github.com/gpVRLABippas/XR-LivingLab-OpenVR/blob/main/pl/ZASADY_WSPOLPRACY.md).
 
 ## Koncepcja
-Uczestnik stoi w szkicowej, czarno-białej sali przed jedynym kolorowym elementem: świeżo namalowaną martwą naturą w złotej ramie. Na stole stoi ciasno 13 przedmiotów, około 2–2,6 razy większych niż w rzeczywistości, żeby obraz był pełen tłoku i przepychu jak u Cézanne'a: dzban, słój, butelka, kompotiera z owocami, pięć jabłek, brzoskwinia, cytryna, gruszka i filiżanka. Każde jabłko ma trochę inną wielkość. Przedmioty można przekładać, wyjmować poza ramę (stają się wtedy białym szkicem na półce) i duplikować. Najpierw uczestnik układa kompozycję tak, jak lubi, także symetrycznie. Farba jednak schnie: z każdą minutą przedmioty poruszają się wolniej, aż obraz zastyga taki, jaki jest.
+Uczestnik stoi w szkicowej, czarno-białej sali przed jedynym kolorowym elementem: świeżo namalowaną martwą naturą w złotej ramie. Na stole stoi ciasno 13 przedmiotów, około 2–2,6 razy większych niż w rzeczywistości, żeby obraz był pełen tłoku i przepychu jak u Cézanne'a: dzban, słój, butelka, kompotiera z owocami, pięć jabłek, brzoskwinia, cytryna, gruszka i filiżanka. Każde jabłko ma trochę inną wielkość. Przedmiot bierze się do ręki: unosi się ze stołu i trafia do dłoni, gdzie widać go z bliska. Potem można go odłożyć w dowolnym miejscu stołu w obrazie, bez siatki pól. Obok ramy stoi szkicowy stolik z rekwizytami (gruszka, butelka, kielich, cebula, talerz). Przedmioty na nim są białym szkicem, a po wstawieniu do obrazu nabierają koloru. Przedmiot wyjęty z obrazu na stolik traci kolor. Przedmioty można też duplikować. Najpierw uczestnik układa kompozycję tak, jak lubi, także symetrycznie. Farba jednak schnie: z każdą minutą przedmioty poruszają się wolniej, aż obraz zastyga taki, jaki jest.
 
 ## Cel i mechanizm psychologiczny
 **Cel:** zwiększenie tolerancji na uczucie, że „coś jest nie tak” (asymetria, niedoskonałość), oraz doświadczenie, że chęć poprawiania słabnie sama, bez wykonywania poprawki.
@@ -44,22 +44,25 @@ Aktualna wersja (zajęcia 1–2): działające środowisko artystyczne z interak
 
 | Czas od startu | Stan farby | Co się dzieje |
 |---|---|---|
-| 0:00–2:00 | mokra | Pełna swoboda, ruch przedmiotu 0,5 s |
-| 2:00–3:30 | lepka | Ruch wolniejszy (1,2 s), połysk słabnie |
-| 3:30–4:15 | zastyga | Ruch tylko o jedno pole (2 s) |
-| 4:15–5:00 | sucha | Przedmiotów nie można ruszyć |
+| 0:00–2:00 | mokra | Pełna swoboda, odłożenie trwa 0,5 s |
+| 2:00–3:30 | lepka | Przedmiot „przykleja się”: trzeba go przytrzymać 0,5 s (drży), zanim się oderwie; odłożenie 1,2 s, połysk słabnie |
+| 3:30–4:15 | zastyga | Przesunięcie najwyżej o ok. 15 cm (widać okrąg zasięgu), bez wyjmowania z obrazu i wstawiania; odłożenie 2 s |
+| 4:15–5:00 | sucha | Przedmiotów nie można podnieść, tylko lekko drgają; przedmiot trzymany w chwili wyschnięcia zostaje odłożony |
 | 5:00 | koniec | Marker END, komunikat końcowy |
 
-Planowane na zajęcia 3 (pełne ćwiczenie): etapy wprowadzenie → porządek → odpuszczenie → zakończenie, toczenie i spadanie okrągłych przedmiotów zależne od tempa działania, krytyk sztuki Emil (mim) z pytaniami o odczucia, efekty „lepkiej” farby (smugi, przytrzymanie), spękania werniksu i galeria końcowa z martwymi naturami Cézanne'a.
+Planowane na zajęcia 3 (pełne ćwiczenie): etapy wprowadzenie → porządek → odpuszczenie → zakończenie, toczenie i spadanie okrągłych przedmiotów zależne od tempa działania, krytyk sztuki Emil (mim) z pytaniami o odczucia, efekty „lepkiej” farby (smugi), spękania werniksu i galeria końcowa z martwymi naturami Cézanne'a.
 
 ## Sterowanie w trybie desktop i VR
 
 | Klawiatura / mysz | Kontroler Quest | Działanie |
 |---|---|---|
 | ENTER | A | Start |
-| Lewy przycisk myszy | Prawy spust + spojrzenie (celownik) | Wybór przedmiotu, potem wolnego pola |
-| Q | — (planowane) | Duplikuj wybrany przedmiot (maks. 3 kopie jednego przedmiotu, najwyżej 18 przedmiotów na stole) |
-| X | — | Wyjmij wybrany przedmiot poza ramę (na półkę) |
+| Przytrzymanie lewego przycisku myszy na przedmiocie | Przytrzymanie prawego spustu (promień z kontrolera) | Podnieś przedmiot do dłoni i nieś; cień na stole pokazuje, gdzie wyląduje |
+| Puszczenie lewego przycisku | Puszczenie spustu | Odłóż przedmiot w miejscu cienia (poza stołem wraca na swoje miejsce) |
+| Kółko myszy | Obrót nadgarstka | Obróć trzymany przedmiot |
+| Prawy przycisk myszy | — | Odwołaj: przedmiot wraca na miejsce |
+| Q | — | Kopia wskazanego lub trzymanego przedmiotu pojawia się w dłoni (maks. 3 kopie jednego przedmiotu, najwyżej 24 przedmioty w scenie) |
+| X | — | Skrót: przenieś wskazany lub trzymany przedmiot z obrazu na stolik z rekwizytami |
 | S | — | Pokaż oś symetrii (3 s) |
 | Strzałki / HOME | Ruch głowy | Rozglądanie / powrót widoku |
 | SPACE | — | Marker testowy |
@@ -77,7 +80,8 @@ Windows, WorldViz Vizard 8.3.1. Otwórz `main.py` w edytorze Vizarda, naciśnij 
 | Kod | Zdarzenie |
 |---|---|
 | 1 / 2 / 3 / 4 / 5 | START / END / TEST / ABORT / RESET |
-| 20 / 21 / 22 | Przeniesienie / wyjęcie poza ramę / duplikat |
+| 20 / 21 / 22 | Odłożenie w nowym miejscu (od 2 cm) lub wstawienie ze stolika / wyjęcie z obrazu na stolik / odłożenie kopii |
+| 29 | Podniesienie przedmiotu do dłoni (GRAB) |
 | 40 / 41 / 42 / 43 | Farba: mokra / lepka / zastyga / sucha |
 
 Domyślnie `MARKER_MODE = 'OFF'` (tylko konsola, bez sprzętu). Opis trybów TTL i NDT: [protokół BIOPAC](https://github.com/gpVRLABippas/XR-LivingLab-OpenVR/blob/main/docs/pl/protokol_biopac.md).
@@ -97,7 +101,7 @@ Robocza: przejścia stanów farby (markery 41–43) i ograniczenie możliwości 
 - Nierówny układ nie ma żadnych konsekwencji; brak punktów i przegranej. Schnięcie farby to łagodne zakończenie, nie kara.
 - Przerwanie w każdej chwili: R (od nowa) lub ESC (wyjście).
 - Nie wymaga ujawniania osobistych przeżyć; nie zapisuje danych uczestnika.
-- Ograniczenia wersji 0.1: duplikowanie i wyjmowanie poza ramę tylko z klawiatury; w VR wybór spojrzeniem; wygląd tekstu i grubość linii szkicu zależą od karty graficznej i wymagają sprawdzenia.
+- Ograniczenia wersji 0.1: duplikowanie i skrót na stolik tylko z klawiatury; dłoń i promień w VR zależą od odczytu pozycji kontrolera z OpenXR i wymagają testu w goglach; przy dużym tłoku cień odsuwa przedmiot do najbliższego wolnego miejsca; wygląd tekstu i grubość linii szkicu zależą od karty graficznej i wymagają sprawdzenia.
 
 ## Zasoby i autorstwo
 Zobacz [LICENCJE_ZASOBOW.md](LICENCJE_ZASOBOW.md).

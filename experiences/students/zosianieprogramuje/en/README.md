@@ -14,7 +14,7 @@
 Authors retain copyright in their contributions. See the [contribution and authorship rules](https://github.com/gpVRLABippas/XR-LivingLab-OpenVR/blob/main/en/CONTRIBUTING.md).
 
 ## Concept
-The participant stands in a black-and-white sketch of a room in front of its only coloured element: a freshly painted still life in a gold frame. Thirteen objects crowd the table, about 2–2.6 times larger than life, so the painting feels lavish and crowded as in Cézanne: a jug, a jar, a bottle, a fruit bowl with fruit, five apples, a peach, a lemon, a pear and a cup. Every apple is a slightly different size. The objects can be moved, taken out of the frame (they then become a white sketch on a shelf) and duplicated. First the participant arranges the composition as they like, symmetrically too. But the paint is drying: minute by minute the objects move more slowly, until the painting sets as it is.
+The participant stands in a black-and-white sketch of a room in front of its only coloured element: a freshly painted still life in a gold frame. Thirteen objects crowd the table, about 2–2.6 times larger than life, so the painting feels lavish and crowded as in Cézanne: a jug, a jar, a bottle, a fruit bowl with fruit, five apples, a peach, a lemon, a pear and a cup. Every apple is a slightly different size. An object is picked up into the hand: it lifts off the table and comes close, so it can be seen up close. It can then be put down anywhere on the table in the painting, with no grid of fields. Next to the frame stands a sketched side table with props (pear, bottle, goblet, onion, plate). They are white sketches there and gain colour when placed in the painting. An object taken out of the painting onto the side table loses its colour. Objects can also be duplicated. First the participant arranges the composition as they like, symmetrically too. But the paint is drying: minute by minute the objects move more slowly, until the painting sets as it is.
 
 ## Psychological aim and mechanism
 **Aim:** increasing tolerance of the feeling that "something is not right" (asymmetry, imperfection) and experiencing that the urge to correct fades on its own, without acting on it.
@@ -33,16 +33,19 @@ The participant stands in a black-and-white sketch of a room in front of its onl
 The still life is the material of the exercise: the participant literally composes a painting. Objects are built from spheres, cylinders and surfaces of revolution in Cézanne's manner, on a crumpled white cloth with warm side light. Only the painting (and, in the next version, the critic Emil) is in colour; the room is a white sketch with graphite outlines, and an object taken out of the frame loses its colour. The gloss of wet paint on the objects, cloth and the paint blob in the frame corner gradually fades as the paint dries.
 
 ## Procedure and duration
-Current version (sessions 1–2): a working art environment with interactions and paint drying over 5 minutes: wet (0:00–2:00, full freedom), tacky (2:00–3:30, slower), setting (3:30–4:15, one field at a time), dry (4:15, no movement), end at 5:00 (END marker). Planned for session 3: introduction → order → letting go → closing stages, pace-dependent rolling and falling of round objects, the mime art critic Emil asking about feelings, tacky-paint effects, craquelure and a closing gallery with Cézanne still lifes.
+Current version (sessions 1–2): a working art environment with interactions and paint drying over 5 minutes: wet (0:00–2:00, full freedom), tacky (2:00–3:30, the object sticks and must be held for 0.5 s before it comes off, slower), setting (3:30–4:15, at most about 15 cm, no moving in or out of the frame), dry (4:15, nothing can be picked up), end at 5:00 (END marker). Planned for session 3: introduction → order → letting go → closing stages, pace-dependent rolling and falling of round objects, the mime art critic Emil asking about feelings, tacky-paint effects, craquelure and a closing gallery with Cézanne still lifes.
 
 ## Desktop and VR controls
 
 | Keyboard / mouse | Quest controller | Action |
 |---|---|---|
 | ENTER | A | Start |
-| Left mouse button | Right trigger + gaze (reticle) | Select an object, then a free field |
-| Q | — (planned) | Duplicate the selected object (max. 3 copies of one object, at most 18 objects on the table) |
-| X | — | Take the selected object out of the frame (to the shelf) |
+| Hold the left mouse button on an object | Hold the right trigger (controller ray) | Pick the object up into the hand and carry it; a shadow on the table shows where it will land |
+| Release the left button | Release the trigger | Put the object down at the shadow (off the table it goes back) |
+| Mouse wheel | Wrist rotation | Rotate the held object |
+| Right mouse button | — | Cancel: the object goes back |
+| Q | — | A copy of the pointed or held object appears in the hand (max. 3 copies of one object, at most 24 objects in the scene) |
+| X | — | Shortcut: move the pointed or held object from the painting to the side table |
 | S | — | Show the symmetry axis (3 s) |
 | Arrows / HOME | Head movement | Look around / reset view |
 | SPACE | — | Test marker |
@@ -54,7 +57,7 @@ Current version (sessions 1–2): a working art environment with interactions an
 Windows, WorldViz Vizard 8.3.1. Open `main.py` in the Vizard editor, press F5 and choose Desktop or VR (OpenXR). No external files or extra libraries – the scene is fully procedural.
 
 ## Markers
-1–5: START / END / TEST / ABORT / RESET; 20 / 21 / 22: move / out of frame / duplicate; 40–43: paint wet / tacky / setting / dry. `MARKER_MODE = 'OFF'` by default (console only, no hardware). See the [BIOPAC protocol](https://github.com/gpVRLABippas/XR-LivingLab-OpenVR/blob/main/docs/en/biopac_protocol.md).
+1–5: START / END / TEST / ABORT / RESET; 20 / 21 / 22: put down in a new place (from 2 cm) or brought in from the side table / taken out to the side table / copy put down; 29: object picked up (GRAB); 40–43: paint wet / tacky / setting / dry. `MARKER_MODE = 'OFF'` by default (console only, no hardware). See the [BIOPAC protocol](https://github.com/gpVRLABippas/XR-LivingLab-OpenVR/blob/main/docs/en/biopac_protocol.md).
 
 ## EDA and HRV hypothesis
 Working hypothesis: paint-stage transitions (markers 41–43) and the shrinking freedom to correct cause a short SCL increase followed by a decrease in the dry stage; RMSSD in the last minute higher than during the setting stage. To be refined in session 3.
@@ -67,7 +70,7 @@ Working hypothesis: paint-stage transitions (markers 41–43) and the shrinking 
 - Syntax and session logic (without Vizard, simulated): PASSED
 
 ## Safety and limitations
-Fixed viewpoint, no forced camera motion, no flicker or sudden sounds. An uneven arrangement has no consequences; no score, no losing. Drying paint is a gentle ending, not a penalty. Abort at any time with R or ESC. No personal disclosure required; no participant data stored. Version 0.1 limitations: duplicating and taking objects out of the frame only from the keyboard; gaze selection in VR; text rendering and sketch line width depend on the GPU and need checking.
+Fixed viewpoint, no forced camera motion, no flicker or sudden sounds. An uneven arrangement has no consequences; no score, no losing. Drying paint is a gentle ending, not a penalty. Abort at any time with R or ESC. No personal disclosure required; no participant data stored. Version 0.1 limitations: duplicating and the side-table shortcut only from the keyboard; the hand and ray in VR depend on reading the controller pose from OpenXR and need a headset test; in a crowd the shadow moves the object to the nearest free spot; text rendering and sketch line width depend on the GPU and need checking.
 
 ## Assets and authorship
 See [ASSETS_LICENSE.md](ASSETS_LICENSE.md).
